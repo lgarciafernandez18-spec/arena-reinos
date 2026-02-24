@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Arena de los Dos Reinos - PRO</title>
+<style>
+body{
+margin:0;
+font-family: 'Cinzel', serif;
+background: radial-gradient(circle at top, #2b0000, #000814);
+color:white;
+text-align:center;
+}
+h1{
+margin-top:20px;
+font-size:42px;
+text-shadow:0 0 10px gold;
+}
+.container{
+display:flex;
+justify-content:space-around;
+flex-wrap:wrap;
+margin-top:20px;
+}
+.reino{
+width:350px;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 20px black;
+margin:10px;
+}
+.rojo{background:#5a0000;}
+.azul{background:#001f5a;}
+button{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+.timer{
+font-size:28px;
+margin-top:20px;
+}
+.barra{
+width:80%;
+height:20px;
+background:#333;
+margin:10px auto;
+border-radius:10px;
+overflow:hidden;
+}
+.progreso{
+height:100%;
+width:100%;
+background:gold;
+}
+.evento{
+margin-top:15px;
+font-size:18px;
+color:lightgreen;
+}
+.ganador{
+font-size:28px;
+color:gold;
+margin-top:20px;
+}
+.rol{
+margin-top:20px;
+}
+input{
+padding:8px;
+border-radius:8px;
+border:none;
+}
+</style>
+</head>
+<body>
+
+<h1>👑 Arena de los Dos Reinos 👑</h1>
+
+<div class="timer">
+Ronda: <span id="ronda">1</span>/3<br>
+Tiempo: <span id="tiempo">10:00</span>
+</div>
+
+<div class="barra">
+<div class="progreso" id="barraTiempo"></div>
+</div>
+
+<button onclick="iniciar()">Iniciar Ronda</button>
+<button onclick="eventoAleatorio()">Evento Aleatorio</button>
+
+<div class="container">
+
+<div class="reino rojo">
+<h2>🔴 Reino Rojo</h2>
+<p>Puntos: <span id="puntosRojo">0</span></p>
+<button onclick="sumar('rojo',1)">+ Verde</button>
+<button onclick="sumar('rojo',2)">+ Amarillo</button>
+<button onclick="sumar('rojo',3)">+ Rojo</button>
+<button onclick="sumar('rojo',5)">+ Rey Vivo</button>
+<button onclick="restar('rojo',2)">- Inocente</button>
+<button onclick="restar('rojo',1)">- Cárcel</button>
+</div>
+
+<div class="reino azul">
+<h2>🔵 Reino Azul</h2>
+<p>Puntos: <span id="puntosAzul">0</span></p>
+<button onclick="sumar('azul',1)">+ Verde</button>
+<button onclick="sumar('azul',2)">+ Amarillo</button>
+<button onclick="sumar('azul',3)">+ Rojo</button>
+<button onclick="sumar('azul',5)">+ Rey Vivo</button>
+<button onclick="restar('azul',2)">- Inocente</button>
+<button onclick="restar('azul',1)">- Cárcel</button>
+</div>
+
+</div>
+
+<div class="evento" id="evento"></div>
+<div class="ganador" id="ganador"></div>
+
+<div class="rol">
+<h2>🎭 Generador Secreto de Rol</h2>
+<input type="text" id="nombre" placeholder="Nombre jugador">
+<button onclick="generarRol()">Obtener Rol</button>
+<p id="rolAsignado"></p>
+</div>
+
+<script>
+let puntosRojo=0;
+let puntosAzul=0;
+let ronda=1;
+let tiempo=600;
+let intervalo;
+
+let roles=[
+"👑 Rey Rojo",
+"👑 Rey Azul",
+"🛡️ Guardia Rojo",
+"🛡️ Guardia Rojo",
+"🛡️ Guardia Azul",
+"🛡️ Guardia Azul",
+"🗡️ Asesino",
+"🗡️ Asesino",
+"🎭 Falso Guardia",
+"🎭 Falso Guardia",
+"👥 Plebe Roja",
+"👥 Plebe Azul"
+];
+
+function guardar(){
+localStorage.setItem("rojo",puntosRojo);
+localStorage.setItem("azul",puntosAzul);
+}
+
+function cargar(){
+puntosRojo=parseInt(localStorage.getItem("rojo"))||0;
+puntosAzul=parseInt(localStorage.getItem("azul"))||0;
+actualizar();
+}
+cargar();
+
+function actualizar(){
+document.getElementById("puntosRojo").innerText=puntosRojo;
+document.getElementById("puntosAzul").innerText=puntosAzul;
+guardar();
+}
+
+function sumar(r,v){
+if(r=="rojo"){puntosRojo+=v;} else{puntosAzul+=v;}
+actualizar();
+}
+
+function restar(r,v){
+if(r=="rojo"){puntosRojo-=v;} else{puntosAzul-=v;}
+actualizar();
+}
+
+function iniciar(){
+clearInterval(intervalo);
+tiempo=600;
+intervalo=setInterval(()=>{
+tiempo--;
+let min=Math.floor(tiempo/60);
+let seg=tiempo%60;
+document.getElementById("tiempo").innerText=
+(min<10?"0"+min:min)+":"+(seg<10?"0"+seg:seg);
+
+let porcentaje=(tiempo/600)*100;
+document.getElementById("barraTiempo").style.width=porcentaje+"%";
+
+if(tiempo==300){
+alert("⚔️ ¡ARMAS DESBLOQUEADAS!");
+}
+
+if(tiempo<=0){
+clearInterval(intervalo);
+finRonda();
+}
+},1000);
+}
+
+function finRonda(){
+if(ronda<3){
+ronda++;
+document.getElementById("ronda").innerText=ronda;
+alert("📢 Fin de ronda");
+}else{
+if(puntosRojo>puntosAzul){
+document.getElementById("ganador").innerText="🏆 GANA REINO ROJO";
+}else if(puntosAzul>puntosRojo){
+document.getElementById("ganador").innerText="🏆 GANA REINO AZUL";
+}else{
+document.getElementById("ganador").innerText="⚖️ EMPATE";
+}
+}
+}
+
+function eventoAleatorio(){
+let eventos=[
+"🌫️ Niebla total (1 min silencio)",
+"🔥 Doble puntos (2 min)",
+"🛡️ Inmunidad temporal",
+"🗡️ Sin reuniones (2 min)",
+"👑 Voz Real"
+];
+let r=Math.floor(Math.random()*eventos.length);
+document.getElementById("evento").innerText=eventos[r];
+}
+
+function generarRol(){
+if(roles.length==0){
+document.getElementById("rolAsignado").innerText="No quedan roles";
+return;
+}
+let r=Math.floor(Math.random()*roles.length);
+let rol=roles.splice(r,1);
+document.getElementById("rolAsignado").innerText=rol;
+}
+</script>
+
+</body>
+</html>
